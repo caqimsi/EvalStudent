@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Evaluation Form</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        :root {
+            --parchment-light: #F4E8D0;
+            --parchment-medium: #E8D7B8;
+            --parchment-dark: #D4C4A0;
+            --ink-dark: #3E2C1F;
+            --ink-medium: #5C4A3A;
+            --sepia: #8B6F47;
+            --gold: #C9A961;
+            --burgundy: #7A3B3B;
+            --shadow: 0 8px 16px rgba(62, 44, 31, 0.15);
+            --inner-shadow: inset 0 2px 4px rgba(62, 44, 31, 0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #4A3C2A 0%, #6B5D48 50%, #4A3C2A 100%);
+            color: var(--ink-dark);
+            line-height: 1.7;
+            padding: 30px 20px;
+            font-family: 'Garamond', 'Georgia', serif;
+            min-height: 100vh;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(201, 169, 97, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(122, 59, 59, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+            padding: 30px;
+            background: var(--parchment-light);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 3px solid var(--gold);
+            position: relative;
+            background-image: 
+                linear-gradient(90deg, transparent 49%, rgba(139, 111, 71, 0.1) 49%, rgba(139, 111, 71, 0.1) 51%, transparent 51%),
+                linear-gradient(0deg, transparent 49%, rgba(139, 111, 71, 0.1) 49%, rgba(139, 111, 71, 0.1) 51%, transparent 51%);
+            background-size: 20px 20px;
+        }
+        
+        .header::before,
+        .header::after {
+            content: '◆';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            color: var(--burgundy);
+        }
+        
+        .header::before {
+            left: 20px;
+        }
+        
+        .header::after {
+            right: 20px;
+        }
+        
+        .header h1 {
+            color: var(--burgundy);
+            margin-bottom: 12px;
+            font-size: 38px;
+            font-weight: 700;
+            text-shadow: 2px 2px 0 rgba(201, 169, 97, 0.3);
+            letter-spacing: 2px;
+            font-variant: small-caps;
+        }
+        
+        .header p {
+            font-size: 19px;
+            color: var(--ink-medium);
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+        
+        .evaluation-form {
+            background: var(--parchment-light);
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: var(--shadow), inset 0 0 100px rgba(139, 111, 71, 0.1);
+            margin-bottom: 30px;
+            position: relative;
+            border: 2px solid var(--parchment-dark);
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(139, 111, 71, 0.03) 2px, rgba(139, 111, 71, 0.03) 4px);
+        }
+        
+        .evaluation-form::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at top left, rgba(212, 196, 160, 0.4) 0%, transparent 40%),
+                radial-gradient(ellipse at top right, rgba(212, 196, 160, 0.3) 0%, transparent 40%),
+                radial-gradient(ellipse at bottom left, rgba(212, 196, 160, 0.3) 0%, transparent 40%),
+                radial-gradient(ellipse at bottom right, rgba(212, 196, 160, 0.4) 0%, transparent 40%);
+            pointer-events: none;
+            border-radius: 8px;
+        }
+        
+        .section-title {
+            font-size: 26px;
+            margin: 30px 0 20px;
+            color: var(--burgundy);
+            padding-bottom: 12px;
+            border-bottom: 3px double var(--sepia);
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            font-variant: small-caps;
+            position: relative;
+            text-align: center;
+        }
+        
+        .section-title::before,
+        .section-title::after {
+            content: '❦';
+            position: absolute;
+            top: 0;
+            color: var(--gold);
+            font-size: 20px;
+        }
+        
+        .section-title::before {
+            left: 0;
+        }
+        
+        .section-title::after {
+            right: 0;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--ink-dark);
+            font-size: 17px;
+            letter-spacing: 0.5px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .option {
+            display: inline-block;
+            padding: 12px 18px;
+            background: linear-gradient(135deg, var(--parchment-medium) 0%, var(--parchment-light) 100%);
+            border: 2px solid var(--sepia);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-align: center;
+            font-weight: 600;
+            color: var(--ink-dark);
+            box-shadow: 0 4px 8px rgba(62, 44, 31, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(201, 169, 97, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .option:hover::before {
+            left: 100%;
+        }
+        
+        .option:hover {
+            background: linear-gradient(135deg, var(--parchment-dark) 0%, var(--parchment-medium) 100%);
+            transform: translateY(-3px);
+            border-color: var(--gold);
+            box-shadow: 0 6px 12px rgba(62, 44, 31, 0.2);
+        }
+        
+        .option.selected {
+            background: linear-gradient(135deg, var(--burgundy) 0%, #8B4545 100%);
+            color: var(--parchment-light);
+            border-color: var(--gold);
+            box-shadow: 0 6px 16px rgba(122, 59, 59, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .text-input, .textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--sepia);
+            border-radius: 6px;
+            font-family: 'Georgia', serif;
+            background: rgba(244, 232, 208, 0.7);
+            color: var(--ink-dark);
+            box-shadow: var(--inner-shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .text-input:focus, .textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: rgba(232, 215, 184, 0.9);
+            box-shadow: 0 0 10px rgba(201, 169, 97, 0.3);
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+            gap: 25px;
+        }
+        
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.4s ease;
+            font-size: 17px;
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 12px rgba(62, 44, 31, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, var(--gold) 0%, #B8954F 100%);
+            color: var(--ink-dark);
+            border: 2px solid var(--sepia);
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #D4AD6A 0%, var(--gold) 100%);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(139, 111, 71, 0.4);
+        }
+        
+        .btn-save {
+            background: linear-gradient(135deg, var(--burgundy) 0%, #8B4545 100%);
+            color: var(--parchment-light);
+            border: 2px solid var(--sepia);
+            min-width: 220px;
+            padding: 18px 40px;
+            font-size: 18px;
+        }
+        
+        .btn-save:hover {
+            background: linear-gradient(135deg, #8B4545 0%, var(--burgundy) 100%);
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(122, 59, 59, 0.5);
+        }
+        
+        .scale-rating {
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .rating-title {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: var(--burgundy);
+            padding: 0 10px;
+        }
+        
+        .rating-options {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .rating-option {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--parchment-medium) 0%, var(--parchment-light) 100%);
+            border: 2px solid var(--sepia);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-weight: 600;
+            color: var(--ink-dark);
+            box-shadow: 0 4px 8px rgba(62, 44, 31, 0.1);
+        }
+        
+        .rating-option:hover {
+            background: linear-gradient(135deg, var(--parchment-dark) 0%, var(--parchment-medium) 100%);
+            transform: translateY(-3px);
+            border-color: var(--gold);
+        }
+        
+        .rating-option.selected {
+            background: linear-gradient(135deg, var(--burgundy) 0%, #8B4545 100%);
+            color: var(--parchment-light);
+            border-color: var(--gold);
+            box-shadow: 0 6px 16px rgba(122, 59, 59, 0.4);
+        }
+        
+        .description {
+            background: linear-gradient(135deg, rgba(212, 196, 160, 0.6) 0%, rgba(232, 215, 184, 0.6) 100%);
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+            border-left: 6px solid var(--burgundy);
+            border-right: 6px solid var(--gold);
+            box-shadow: var(--shadow);
+        }
+        
+        .description h3 {
+            color: var(--burgundy);
+            margin-bottom: 15px;
+            font-size: 22px;
+            letter-spacing: 1px;
+            font-variant: small-caps;
+        }
+        
+        .description p {
+            color: var(--ink-medium);
+            line-height: 1.9;
+            font-size: 16px;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            body::before {
+                display: none;
+            }
+            
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+            
+            .evaluation-form {
+                box-shadow: none;
+                padding: 20px;
+            }
+            
+            .buttons {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .rating-options {
+                flex-direction: column;
+            }
+            
+            .header::before,
+            .header::after {
+                display: none;
+            }
+            
+            .section-title::before,
+            .section-title::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Teacher Evaluation Form</h1>
+            <p>Student Feedback for Continuous Improvement</p>
+        </div>
+        
+        <div class="description">
+            <h3>About this Evaluation</h3>
+            <p>Your feedback is crucial for teacher improvement and enhancing educational quality. Your honest opinion will help us identify strengths to build upon and areas needing development. Please answer all questions sincerely.</p>
+        </div>
+        
+        <div class="evaluation-form">
+            <!-- Course Information -->
+            <h2 class="section-title">Course Information</h2>
+            <div class="question">
+                <label class="question-text">Course/Module:</label>
+                <input type="text" class="text-input" placeholder="Enter the course name or code">
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Year of Study:</label>
+                <select class="text-input" style="cursor: pointer;">
+                    <option value="">Select your year of study</option>
+                    <option value="L1">L1 (Licence 1 - First Year)</option>
+                    <option value="L2">L2 (Licence 2 - Second Year)</option>
+                    <option value="L3">L3 (Licence 3 - Third Year)</option>
+                    <option value="M1">M1 (Master 1 - Fourth Year)</option>
+                    <option value="M2">M2 (Master 2 - Fifth Year)</option>
+                </select>
+            </div>
+            
+            <!-- Teaching Quality -->
+            <h2 class="section-title">Teaching Quality</h2>
+            
+            <div class="question">
+                <label class="question-text">Overall impression of teaching:</label>
+                <div class="options">
+                    <label class="option">Exceptional</label>
+                    <label class="option">Very Good</label>
+                    <label class="option">Good</label>
+                    <label class="option">Average</label>
+                    <label class="option">Needs Improvement</label>
+                    <label class="option">Poor</label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Clarity of Explanation:</label>
+                <div class="options">
+                    <label class="option">Perfectly Clear</label>
+                    <label class="option">Very Clear</label>
+                    <label class="option">Clear</label>
+                    <label class="option">A Bit Unclear</label>
+                    <label class="option">Not Clear</label>
+                    <label class="option">Not Understandable</label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Teaching Method Effectiveness:</label>
+                <div class="options">
+                    <label class="option">Excellent</label>
+                    <label class="option">Very Effective</label>
+                    <label class="option">Effective</label>
+                    <label class="option">Okay</label>
+                    <label class="option">Not Effective</label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Engagement with Students:</label>
+                <div class="options">
+                    <label class="option">Highly Engaged</label>
+                    <label class="option">Very Responsive</label>
+                    <label class="option">Responsive</label>
+                    <label class="option">Neutral</label>
+                    <label class="option">Unresponsive</label>
+                </div>
+            </div>
+            
+            <h3 class="section-title">Teaching Method Evaluation</h3>
+            <div class="question">
+                <label class="question-text">Please rate each teaching method on a scale of 1-5:</label>
+                <div class="description" style="margin: 10px 0;">
+                    <p><strong>1 = Very Poor</strong>, <strong>2 = Poor</strong>, <strong>3 = Average</strong>, <strong>4 = Good</strong>, <strong>5 = Excellent</strong></p>
+                </div>
+                
+                <!-- Lectures Rating -->
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: 600; margin-bottom: 8px; color: var(--ink-dark);">Lectures</div>
+                    <div class="rating-options">
+                        <div class="rating-option" data-method="lectures" data-rating="1">1</div>
+                        <div class="rating-option" data-method="lectures" data-rating="2">2</div>
+                        <div class="rating-option" data-method="lectures" data-rating="3">3</div>
+                        <div class="rating-option" data-method="lectures" data-rating="4">4</div>
+                        <div class="rating-option" data-method="lectures" data-rating="5">5</div>
+                    </div>
+                </div>
+                
+                <!-- Discussions Rating -->
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: 600; margin-bottom: 8px; color: var(--ink-dark);">Discussions</div>
+                    <div class="rating-options">
+                        <div class="rating-option" data-method="discussions" data-rating="1">1</div>
+                        <div class="rating-option" data-method="discussions" data-rating="2">2</div>
+                        <div class="rating-option" data-method="discussions" data-rating="3">3</div>
+                        <div class="rating-option" data-method="discussions" data-rating="4">4</div>
+                        <div class="rating-option" data-method="discussions" data-rating="5">5</div>
+                    </div>
+                </div>
+                
+                <!-- Assignments Rating -->
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: 600; margin-bottom: 8px; color: var(--ink-dark);">Assignments</div>
+                    <div class="rating-options">
+                        <div class="rating-option" data-method="assignments" data-rating="1">1</div>
+                        <div class="rating-option" data-method="assignments" data-rating="2">2</div>
+                        <div class="rating-option" data-method="assignments" data-rating="3">3</div>
+                        <div class="rating-option" data-method="assignments" data-rating="4">4</div>
+                        <div class="rating-option" data-method="assignments" data-rating="5">5</div>
+                    </div>
+                </div>
+                
+                <!-- Practical Work Rating -->
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: 600; margin-bottom: 8px; color: var(--ink-dark);">Practical Work</div>
+                    <div class="rating-options">
+                        <div class="rating-option" data-method="practical" data-rating="1">1</div>
+                        <div class="rating-option" data-method="practical" data-rating="2">2</div>
+                        <div class="rating-option" data-method="practical" data-rating="3">3</div>
+                        <div class="rating-option" data-method="practical" data-rating="4">4</div>
+                        <div class="rating-option" data-method="practical" data-rating="5">5</div>
+                    </div>
+                </div>
+                
+                <!-- Interactive Activities Rating -->
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: 600; margin-bottom: 8px; color: var(--ink-dark);">Interactive Activities</div>
+                    <div class="rating-options">
+                        <div class="rating-option" data-method="interactive" data-rating="1">1</div>
+                        <div class="rating-option" data-method="interactive" data-rating="2">2</div>
+                        <div class="rating-option" data-method="interactive" data-rating="3">3</div>
+                        <div class="rating-option" data-method="interactive" data-rating="4">4</div>
+                        <div class="rating-option" data-method="interactive" data-rating="5">5</div>
+                    </div>
+                </div>
+                
+                <!-- Office Hours Rating -->
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: 600; margin-bottom: 8px; color: var(--ink-dark);">Office Hours</div>
+                    <div class="rating-options">
+                        <div class="rating-option" data-method="office" data-rating="1">1</div>
+                        <div class="rating-option" data-method="office" data-rating="2">2</div>
+                        <div class="rating-option" data-method="office" data-rating="3">3</div>
+                        <div class="rating-option" data-method="office" data-rating="4">4</div>
+                        <div class="rating-option" data-method="office" data-rating="5">5</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Course Content -->
+            <h2 class="section-title">Course Content Evaluation</h2>
+            <div class="question">
+                <label class="question-text">Relevance of Course Content:</label>
+                <div class="options">
+                    <label class="option">Strongly Relevant</label>
+                    <label class="option">Very Relevant</label>
+                    <label class="option">Relevant</label>
+                    <label class="option">Somewhat Relevant</label>
+                    <label class="option">Not Relevant</label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Depth of Content:</label>
+                <div class="options">
+                    <label class="option">Appropriate Depth</label>
+                    <label class="option">Too Shallow</label>
+                    <label class="option">Adequate</label>
+                    <label class="option">Just Right</label>
+                    <label class="option">Too Advanced</label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Course Materials Quality:</label>
+                <div class="options">
+                    <label class="option">Excellent</label>
+                    <label class="option">Very Good</label>
+                    <label class="option">Good</label>
+                    <label class="option">Okay</label>
+                    <label class="option">Poor</label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Resources Provided:</label>
+                <div class="options">
+                    <label class="option">Excellent Resources</label>
+                    <label class="option">Very Good Resources</label>
+                    <label class="option">Adequate Resources</label>
+                    <label class="option">Limited Resources</label>
+                    <label class="option">Insufficient Resources</label>
+                </div>
+            </div>
+            
+            <!-- Assessment and Feedback -->
+            <h2 class="section-title">Assessment and Feedback</h2>
+            <div class="question">
+                <label class="question-text">Clarity of Instructions for Assignments:</label>
+                <div class="options">
+                    <label class="option">Very Clear</label>
+                    <label class="option">Clear</label>
+                    <label class="option">Moderately Clear</label>
+                    <label class="option">A Bit Unclear</label>
+                    <label class="option">Not Clear</label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Quality of Feedback on Assignments:</label>
+                <div class="options">
+                    <label class="option">Exceptional</label>
+                    <label class="option">Very Useful</label>
+                    <label class="option">Helpful</label>
+                    <label class="option">Slightly Useful</label>
+                    <label class="option">Not Useful</label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Fairness of Grading:</label>
+                <div class="options">
+                    <label class="option">Very Fair</label>
+                    <label class="option">Fair</label>
+                    <label class="option">Reasonably Fair</label>
+                    <label class="option">A Bit Unfair</label>
+                    <label class="option">Unfair</label>
+                </div>
+            </div>
+            
+            <!-- Course Organization -->
+            <h2 class="section-title">Course Organization</h2>
+            <div class="question">
+                <label class="question-text">Course Structure:</label>
+                <div class="options">
+                    <label class="option">Logical and Well-Organized</label>
+                    <label class="option">Good Structure</label>
+                    <label class="option">Adequately Organized</label>
+                    <label class="option">Disorganized</label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Course Schedule:</label>
+                <div class="options">
+                    <label class="option">Very Well-Managed</label>
+                    <label class="option">Good Management</label>
+                    <label class="option">Okay Schedule</label>
+                    <label class="option">Disorganized</label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Communication:</label>
+                <div class="options">
+                    <label class="option">Excellent</label>
+                    <label class="option">Very Good</label>
+                    <label class="option">Good</label>
+                    <label class="option">Limited</label>
+                    <label class="option">Poor</label>
+                </div>
+            </div>
+            
+            <!-- Additional Comments -->
+            <h2 class="section-title">Additional Comments</h2>
+            <div class="question">
+                <label class="question-text">What specific improvements would you suggest to enhance teaching and learning?</label>
+                <textarea class="textarea" placeholder="Your constructive feedback here..." rows="4"></textarea>
+            </div>
+            
+            <div class="question">
+                <label class="question-text">Any other comments or suggestions?</label>
+                <textarea class="textarea" placeholder="Please share anything else you think would help improve the course..." rows="3"></textarea>
+            </div>
+            
+            <!-- Form Controls -->
+            <div class="buttons">
+                <button class="btn btn-save" type="button" onclick="saveAsPDF()">
+                    <i class="fas fa-file-pdf"></i> Download as PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Option selection logic
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const siblings = this.parentElement.querySelectorAll('.option');
+                siblings.forEach(sibling => {
+                    if (sibling !== this) {
+                        sibling.classList.remove('selected');
+                    }
+                });
+                this.classList.toggle('selected');
+            });
+        });
+        
+        // Rating scale selection logic - now supports multiple independent ratings
+        document.querySelectorAll('.rating-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Get the method name from data attribute
+                const method = this.getAttribute('data-method');
+                
+                if (method) {
+                    // Only deselect siblings with the same method
+                    const siblings = document.querySelectorAll(`.rating-option[data-method="${method}"]`);
+                    siblings.forEach(sibling => {
+                        if (sibling !== this) {
+                            sibling.classList.remove('selected');
+                        }
+                    });
+                }
+                
+                this.classList.toggle('selected');
+            });
+        });
+        
+        // Enhanced PDF functionality using jsPDF
+        function saveAsPDF() {
+            // Show loading indicator
+            const button = document.querySelector('.btn-save');
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF...';
+            button.disabled = true;
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // PDF styling variables
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const margin = 20;
+                const maxWidth = pageWidth - (margin * 2);
+                let yPosition = margin;
+                
+                // Colors
+                const burgundy = [122, 59, 59];
+                const ink = [62, 44, 31];
+                const gold = [201, 169, 97];
+                
+                // Helper function to add new page if needed
+                function checkNewPage(requiredSpace = 20) {
+                    if (yPosition + requiredSpace > pageHeight - margin) {
+                        doc.addPage();
+                        yPosition = margin;
+                        return true;
+                    }
+                    return false;
+                }
+                
+                // Helper function to wrap text
+                function addWrappedText(text, x, y, maxWidth, lineHeight = 7) {
+                    const lines = doc.splitTextToSize(text, maxWidth);
+                    lines.forEach(line => {
+                        checkNewPage();
+                        doc.text(line, x, y);
+                        y += lineHeight;
+                    });
+                    return y;
+                }
+                
+                // Header
+                doc.setFillColor(...burgundy);
+                doc.rect(0, 0, pageWidth, 40, 'F');
+                doc.setTextColor(244, 232, 208);
+                doc.setFontSize(24);
+                doc.setFont(undefined, 'bold');
+                doc.text('TEACHER EVALUATION FORM', pageWidth / 2, 25, { align: 'center' });
+                
+                yPosition = 50;
+                
+                // Course Information
+                doc.setTextColor(...burgundy);
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                doc.text('COURSE INFORMATION', margin, yPosition);
+                yPosition += 10;
+                
+                doc.setTextColor(...ink);
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                
+                // Get course name
+                const courseName = document.querySelector('.text-input').value || 'Not specified';
+                yPosition = addWrappedText(`Course/Module: ${courseName}`, margin, yPosition, maxWidth);
+                yPosition += 5;
+                
+                // Get year of study
+                const yearSelect = document.querySelector('select.text-input');
+                const yearOfStudy = yearSelect.options[yearSelect.selectedIndex].text || 'Not specified';
+                yPosition = addWrappedText(`Year of Study: ${yearOfStudy}`, margin, yPosition, maxWidth);
+                yPosition += 15;
+                
+                // Teaching Quality Section
+                checkNewPage(30);
+                doc.setTextColor(...burgundy);
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                doc.text('TEACHING QUALITY', margin, yPosition);
+                yPosition += 10;
+                
+                doc.setTextColor(...ink);
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                
+                // Get all selected options
+                const questions = document.querySelectorAll('.question');
+                
+                questions.forEach(question => {
+                    const questionText = question.querySelector('.question-text');
+                    if (!questionText) return;
+                    
+                    const text = questionText.textContent.trim();
+                    const selectedOption = question.querySelector('.option.selected');
+                    
+                    if (selectedOption) {
+                        checkNewPage(15);
+                        doc.setFont(undefined, 'bold');
+                        yPosition = addWrappedText(text, margin, yPosition, maxWidth);
+                        yPosition += 2;
+                        doc.setFont(undefined, 'normal');
+                        doc.setTextColor(...gold);
+                        doc.text(`→ ${selectedOption.textContent.trim()}`, margin + 5, yPosition);
+                        doc.setTextColor(...ink);
+                        yPosition += 10;
+                    }
+                });
+                
+                // Teaching Method Evaluation
+                checkNewPage(40);
+                doc.setTextColor(...burgundy);
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                doc.text('TEACHING METHOD EVALUATION', margin, yPosition);
+                yPosition += 10;
+                
+                doc.setTextColor(...ink);
+                doc.setFontSize(11);
+                
+                const methods = ['lectures', 'discussions', 'assignments', 'practical', 'interactive', 'office'];
+                const methodNames = ['Lectures', 'Discussions', 'Assignments', 'Practical Work', 'Interactive Activities', 'Office Hours'];
+                
+                methods.forEach((method, index) => {
+                    const selectedRating = document.querySelector(`.rating-option[data-method="${method}"].selected`);
+                    if (selectedRating) {
+                        checkNewPage(10);
+                        doc.setFont(undefined, 'bold');
+                        doc.text(`${methodNames[index]}:`, margin, yPosition);
+                        doc.setFont(undefined, 'normal');
+                        doc.setTextColor(...gold);
+                        const rating = selectedRating.getAttribute('data-rating');
+                        doc.text(`Rating: ${rating}/5`, margin + 60, yPosition);
+                        doc.setTextColor(...ink);
+                        yPosition += 8;
+                    }
+                });
+                
+                yPosition += 10;
+                
+                // Additional Comments
+                const textareas = document.querySelectorAll('.textarea');
+                if (textareas.length > 0) {
+                    checkNewPage(40);
+                    doc.setTextColor(...burgundy);
+                    doc.setFontSize(16);
+                    doc.setFont(undefined, 'bold');
+                    doc.text('ADDITIONAL COMMENTS', margin, yPosition);
+                    yPosition += 10;
+                    
+                    doc.setTextColor(...ink);
+                    doc.setFontSize(11);
+                    doc.setFont(undefined, 'normal');
+                    
+                    textareas.forEach((textarea, index) => {
+                        const comment = textarea.value.trim();
+                        if (comment) {
+                            checkNewPage(20);
+                            const label = textarea.previousElementSibling.textContent.trim();
+                            doc.setFont(undefined, 'bold');
+                            yPosition = addWrappedText(label, margin, yPosition, maxWidth);
+                            yPosition += 2;
+                            doc.setFont(undefined, 'normal');
+                            doc.setTextColor(92, 74, 58);
+                            yPosition = addWrappedText(comment, margin + 5, yPosition, maxWidth - 5);
+                            doc.setTextColor(...ink);
+                            yPosition += 10;
+                        }
+                    });
+                }
+                
+                // Footer
+                const totalPages = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= totalPages; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(9);
+                    doc.setTextColor(139, 111, 71);
+                    doc.text(`Page ${i} of ${totalPages}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
+                    doc.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth - margin, pageHeight - 10, { align: 'right' });
+                }
+                
+                // Save PDF
+                const courseNameForFile = courseName.replace(/[^a-z0-9]/gi, '_').substring(0, 50);
+                const date = new Date().toISOString().slice(0, 10);
+                doc.save(`${courseNameForFile}_Evaluation_${date}.pdf`);
+                
+                // Reset button
+                button.innerHTML = originalHTML;
+                button.disabled = false;
+                
+                // Show success message
+                showSuccessMessage();
+                
+            } catch (error) {
+                console.error('PDF generation error:', error);
+                button.innerHTML = originalHTML;
+                button.disabled = false;
+                alert('Error generating PDF. Please try again.');
+            }
+        }
+        
+        // Success message function
+        function showSuccessMessage() {
+            const successMsg = document.createElement('div');
+            successMsg.textContent = '✓ PDF Downloaded Successfully!';
+            successMsg.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #4CAF50, #45a049);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+                z-index: 10000;
+                font-weight: 600;
+                animation: slideIn 0.5s ease;
+            `;
+            document.body.appendChild(successMsg);
+            
+            setTimeout(() => {
+                successMsg.style.animation = 'slideOut 0.5s ease';
+                setTimeout(() => successMsg.remove(), 500);
+            }, 3000);
+        }
+        
+        // Add animation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
